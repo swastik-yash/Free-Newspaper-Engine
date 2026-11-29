@@ -15,30 +15,20 @@
 
 **Free News** takes a **country**, a **news category**, and a **time window** (e.g., India · Technology · Last 1 day), automatically gathers relevant articles, extracts their full text, groups related stories into semantic topics, writes a cited research summary, and publishes a **customer-facing 1920s vintage newspaper web page** (`THE <COUNTRY'S> <GENRE> CHRONICLE`) styled with a `Chomsky` blackletter masthead, genre-specific muted ink accents, aged paper grain, and interactive reading modals.
 
-```text
-[Country + Category + Time Window]
-        │
-        ├── Category == "General" ──▶ Direct Google News Top Stories & Nation RSS
-        └── Topic Category         ──▶ Local Ollama (qwen3.5:9b) LangGraph Agent ──▶ Google News Search RSS
-                                                │
-                                                ▼
-                              UTC Date Cutoff & Fuzzy Title/Link Deduplication
-                                                │
-                                                ▼
-                              Local Ollama (qwen3.5:9b) Nation Relevance Filter
-                                                │
-                                                ▼
-                     Async Google News URL Decode + Concurrent HTTP/2 Full-Text Extraction
-                                                │
-                                                ▼
-                    Local Ollama (nomic-embed-text) + UMAP/PCA + HDBSCAN Topic Clustering
-                                                │
-                       ┌────────────────────────┴────────────────────────┐
-                       ▼                                                 ▼
-         24-Column Dataset (.csv)                        Gemini Free-Tier Summary (*_summary.md)
-                                                                         │
-                                                                         ▼
-                                               Single-Topic 1920s HTML Broadsheet (*_chronicle.html)
+```mermaid
+flowchart TD
+    A["User Input: Country, Category, Time Window"] --> B{"Category == General?"}
+    B -- Yes --> C["Direct Google News Top Stories & Nation RSS"]
+    B -- No --> D["Local Ollama (qwen3.5:9b) LangGraph Agent"]
+    D --> E["Google News Search RSS"]
+    C --> F["UTC Date Cutoff & Fuzzy Title/Link Deduplication"]
+    E --> F
+    F --> G["Local Ollama (qwen3.5:9b) Nation Relevance Filter"]
+    G --> H["Async Google News URL Decode & HTTP/2 Trafilatura Extraction"]
+    H --> I["Local Ollama (nomic-embed-text) + UMAP/PCA + HDBSCAN Clustering"]
+    I --> J["24-Column CSV Export (output/*.csv)"]
+    I --> K["Gemini Free-Tier Briefing (*_summary.md)"]
+    K --> L["Single-Topic 1920s HTML Broadsheet (*_chronicle.html)"]
 ```
 
 ---
@@ -91,9 +81,10 @@
 - **Free Google Gemini API key** from [Google AI Studio](https://aistudio.google.com/) (optional if running with `--no-summarize`)
 
 ### Setup Steps
-1. **Clone or download this repository** and enter the folder:
+1. **Clone the repository** and enter the project folder:
    ```bash
-   cd "Free News"
+   git clone https://github.com/swastik-yash/Free-Newspaper-Engine.git
+   cd Free-Newspaper-Engine
    ```
 2. **Install Python dependencies:**
    ```bash
@@ -141,10 +132,10 @@ uv run free-news --list-categories
 
 ```bash
 # Summarize an already-scraped CSV (creates *_summary.md + *_chronicle.html)
-uv run free-news --summarize-csv output/news_technology_india_20261129_123833.csv
+uv run free-news --summarize-csv output/news_technology_india_<timestamp>.csv
 
 # Convert an existing *_summary.md into a vintage HTML broadsheet (0 API calls)
-uv run free-news --render-html output/news_technology_india_20261129_123833_summary.md
+uv run free-news --render-html output/news_technology_india_<timestamp>_summary.md
 
 # Convert all *_summary.md files in output/ at once
 uv run free-news --render-html all
@@ -163,11 +154,7 @@ Open `http://127.0.0.1:8501` in your browser to:
 
 ### Option 4: Open a Generated Broadsheet Directly
 
-Every generated `output/*_chronicle.html` file is **100% self-contained** (CSS, JavaScript, and `Chomsky.otf` are embedded inside the single HTML file), so you can double-click it, email it, or host it anywhere:
-
-```bash
-xdg-open output/news_technology_india_20261129_123833_chronicle.html
-```
+Every generated `output/*_chronicle.html` file is **100% self-contained** (CSS, JavaScript, and `Chomsky.otf` are embedded inside the single HTML file), so you can open it directly in any browser, email it, or host it anywhere.
 
 ---
 
@@ -217,7 +204,7 @@ For a run such as `--country India --category technology`, files are written to 
 
 ```text
 ├── .env.example                 # Template for GEMINI_API_KEY
-├── .gitignore                   # Excludes .env, .venv/, tests/, agy.md, output/, logs/
+├── .gitignore                   # Local environment, cache, and output ignore rules
 ├── pyproject.toml               # Package metadata & CLI entrypoints (free-news, free-news-ui)
 ├── uv.lock                      # Locked dependency versions
 ├── src/free_news/
@@ -235,22 +222,6 @@ For a run such as `--country India --category technology`, files are written to 
 │   ├── ui.py, ui_app.py, ui_helpers.py  # Streamlit workbench UI
 │   └── templates/newspaper/     # Canonical CSS, JS, and Chomsky.otf assets
 └── web/newspaper/               # Standalone multi-genre embeddable website bundle
-```
-
----
-
-## Uploading to GitHub
-
-`.gitignore` is pre-configured to keep secrets, local virtual environments, logs, generated `output/` files, `agy.md`, and `tests/` out of your GitHub repository:
-
-```bash
-git init
-git add .
-git status   # Confirm .env, .venv/, tests/, agy.md, logs/, and output/ are excluded
-git commit -m "Initial commit: Free News zero-cost pipeline and Chronicle template"
-git branch -M main
-git remote add origin <your-github-repo-url>
-git push -u origin main
 ```
 
 ---
