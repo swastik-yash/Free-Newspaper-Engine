@@ -1,0 +1,1254 @@
+/* ==========================================================================
+   THE CHRONICLE — 1920s Text-Only Broadsheet Stylesheet
+   - Scoped strictly under `.newspaper` (zero global leakage)
+   - Strictly 3 font-size variables across the entire component
+   - Daily Telegraph-inspired blackletter masthead (UnifrakturMaguntia)
+   - Computer-independent fluid width + Google Fonts web delivery
+   ========================================================================== */
+
+@import url("https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,600;0,700;0,800;0,900;1,400;1,700&family=UnifrakturMaguntia&display=swap");
+
+@font-face {
+  font-family: "Chomsky";
+  src: url("Chomsky.otf") format("opentype");
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+.newspaper {
+  /* Core Aged Newsprint & Letterpress Ink Tokens */
+  --np-paper-light: #f4ecd8;
+  --np-paper-mid: #ede2c7;
+  --np-paper-edge: #e8dcc0;
+  --np-ink: #1a1a1a;
+  --np-ink-muted: #4a4338;
+  --np-rule-strong: #1a1a1a;
+  --np-rule-faint: rgba(26, 26, 26, 0.24);
+  --np-shadow-sheet: 0 18px 44px rgba(26, 20, 10, 0.22), 0 2px 8px rgba(26, 20, 10, 0.12);
+
+  /* Universal Web Font Stacks (non-computer-dependent) */
+  --np-font-masthead: "Chomsky", "UnifrakturMaguntia", "Playfair Display", Georgia, serif;
+  --np-font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --np-font-body: "EB Garamond", Georgia, "Times New Roman", serif;
+  --np-font-mono: "Courier Prime", "Courier New", Courier, monospace;
+
+  /* STRICT 3-FONT-SIZE SCALE (Larger overall body, fits single viewport) */
+  --np-fs-display: clamp(2.05rem, 3.1vw, 2.75rem);
+  --np-fs-heading: clamp(1.18rem, 1.38vw, 1.36rem);
+  --np-fs-body: clamp(1.01rem, 1.04vw, 1.08rem);
+
+  /* Default Genre Accent (Printer's Black) */
+  --accent: #2b2b2b;
+  --accent-tint: rgba(43, 43, 43, 0.12);
+  --accent-ink: #2b2b2b;
+
+  position: relative;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: min(96vw, 1380px);
+  margin: 0.35rem auto;
+  padding: clamp(0.65rem, 1.25vw, 1.15rem) clamp(0.9rem, 2vw, 1.75rem);
+  color: var(--np-ink);
+  font-family: var(--np-font-body);
+  font-size: var(--np-fs-body);
+  line-height: 1.36;
+  font-variant-emoji: text;
+  overflow: hidden;
+  border: 1px solid rgba(26, 26, 26, 0.28);
+  border-radius: 0;
+  box-shadow: var(--np-shadow-sheet);
+  background-color: var(--np-paper-mid);
+  background-image:
+    radial-gradient(ellipse at 14% 10%, rgba(244, 236, 216, 0.78) 0%, transparent 55%),
+    radial-gradient(ellipse at 88% 85%, rgba(188, 165, 120, 0.22) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, transparent 62%, rgba(84, 62, 28, 0.14) 100%),
+    linear-gradient(165deg, var(--np-paper-light) 0%, var(--np-paper-mid) 52%, var(--np-paper-edge) 100%);
+  animation: np-page-fade 0.45s ease-out both;
+}
+
+.newspaper *,
+.newspaper *::before,
+.newspaper *::after {
+  box-sizing: border-box;
+  border-radius: 0;
+}
+
+/* Aged paper fiber grain overlay (inline SVG turbulence, zero raster images) */
+.newspaper::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.24;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220' viewBox='0 0 220 220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 0.28 0 0 0 0 0.21 0 0 0 0 0.12 0 0 0 0.28 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Soft inner edge vignette + aging corner stain */
+.newspaper::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  box-shadow:
+    inset 0 0 72px rgba(72, 52, 22, 0.16),
+    inset 0 0 16px rgba(38, 26, 10, 0.1);
+  background-image:
+    radial-gradient(circle at 6% 4%, rgba(82, 58, 26, 0.1) 0%, rgba(82, 58, 26, 0.03) 9%, transparent 18%),
+    radial-gradient(circle at 94% 12%, rgba(44, 34, 22, 0.08) 0%, transparent 13%),
+    radial-gradient(circle at 92% 94%, rgba(92, 65, 28, 0.11) 0%, transparent 17%),
+    radial-gradient(circle at 8% 88%, rgba(56, 42, 24, 0.08) 0%, transparent 14%);
+}
+
+.newspaper > *:not(.np-ink-blotches) {
+  position: relative;
+  z-index: 2;
+}
+
+/* Organic Old Ink Blotches & Foxing Spots Layer */
+.newspaper .np-ink-blotches {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+  opacity: 0.9;
+}
+
+.newspaper .np-ink-blotches svg {
+  position: absolute;
+  display: block;
+}
+
+.newspaper .np-blotch-tl {
+  top: 0.75rem;
+  left: 0.75rem;
+  width: 135px;
+  height: 105px;
+  opacity: 0.13;
+}
+
+.newspaper .np-blotch-tr {
+  top: 6.5rem;
+  right: 1rem;
+  width: 120px;
+  height: 120px;
+  opacity: 0.1;
+}
+
+.newspaper .np-blotch-mid {
+  top: 48%;
+  left: -18px;
+  width: 115px;
+  height: 140px;
+  opacity: 0.09;
+}
+
+.newspaper .np-blotch-br {
+  bottom: 1.5rem;
+  right: 1.5rem;
+  width: 150px;
+  height: 115px;
+  opacity: 0.11;
+}
+
+@keyframes np-page-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* ==========================================================================
+   GENRE COLOR-ACCENT SYSTEM (Second-Color Vintage Letterpress Inks)
+   ONE-LINE EXTENSION: To add a new genre, append one rule pair below:
+   .newspaper[data-genre="science"], .newspaper [data-genre="science"] { --accent: #3d5229; --accent-tint: rgba(61, 82, 41, 0.12); --accent-ink: #3d5229; }
+   ========================================================================== */
+.newspaper[data-genre="all"],
+.newspaper[data-genre="general"],
+.newspaper [data-genre="general"] {
+  --accent: #2b2b2b;
+  --accent-tint: rgba(43, 43, 43, 0.12);
+  --accent-ink: #2b2b2b;
+}
+
+.newspaper[data-genre="tech"],
+.newspaper[data-genre="technology"],
+.newspaper [data-genre="tech"],
+.newspaper [data-genre="technology"] {
+  --accent: #1d6a6a;
+  --accent-tint: rgba(29, 106, 106, 0.12);
+  --accent-ink: #1d6a6a;
+}
+
+.newspaper[data-genre="sports"],
+.newspaper [data-genre="sports"] {
+  --accent: #9b2c2c;
+  --accent-tint: rgba(155, 44, 44, 0.12);
+  --accent-ink: #9b2c2c;
+}
+
+.newspaper[data-genre="business"],
+.newspaper [data-genre="business"] {
+  --accent: #243b6b;
+  --accent-tint: rgba(36, 59, 107, 0.12);
+  --accent-ink: #243b6b;
+}
+
+.newspaper[data-genre="stock-market"],
+.newspaper[data-genre="stock_market"],
+.newspaper [data-genre="stock-market"],
+.newspaper [data-genre="stock_market"] {
+  --accent: #2f5d3a;
+  --accent-tint: rgba(47, 93, 58, 0.12);
+  --accent-ink: #2f5d3a;
+}
+
+.newspaper[data-genre="entertainment"],
+.newspaper [data-genre="entertainment"] {
+  --accent: #6b3a6b;
+  --accent-tint: rgba(107, 58, 107, 0.12);
+  --accent-ink: #6b3a6b;
+}
+
+.newspaper[data-genre="finance"],
+.newspaper [data-genre="finance"] {
+  --accent: #a8741a;
+  --accent-tint: rgba(168, 116, 26, 0.12);
+  /* Darkened ink counterpart so small text and filled header strips meet WCAG AA (>= 4.5:1) */
+  --accent-ink: #7a520c;
+}
+
+/* ==========================================================================
+   SCOPED RESET & FOCUS
+   ========================================================================== */
+.newspaper h1,
+.newspaper h2,
+.newspaper h3,
+.newspaper h4,
+.newspaper p,
+.newspaper ul,
+.newspaper ol,
+.newspaper figure,
+.newspaper blockquote {
+  margin: 0;
+  padding: 0;
+}
+
+.newspaper a {
+  color: inherit;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+
+.newspaper a:hover {
+  color: var(--accent-ink);
+}
+
+.newspaper button:focus-visible,
+.newspaper a:focus-visible,
+.newspaper [tabindex]:focus-visible {
+  outline: 2px solid var(--accent-ink);
+  outline-offset: 2px;
+}
+
+.newspaper .np-ornament-svg {
+  display: inline-block;
+  vertical-align: middle;
+  width: 1em;
+  height: 1em;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+/* ==========================================================================
+   MASTHEAD (DAILY TELEGRAPH BLACKLETTER) & EDITION STRIP (NO VOLUME / FREE)
+   ========================================================================== */
+.newspaper .np-masthead {
+  text-align: center;
+  border-top: 4px solid var(--accent);
+  padding-top: 0.25rem;
+  transition: border-color 0.2s ease;
+}
+
+.newspaper .np-masthead-title {
+  font-family: var(--np-font-masthead);
+  font-size: var(--np-fs-display);
+  font-weight: 400;
+  line-height: 1.02;
+  letter-spacing: 0.02em;
+  color: var(--np-ink);
+  padding-bottom: 0.24rem;
+  border-bottom: 3px double var(--accent);
+  transition: border-color 0.2s ease;
+}
+
+.newspaper .np-edition-strip {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.18rem 0.12rem;
+  font-family: var(--np-font-body);
+  font-size: var(--np-fs-body);
+  font-variant: small-caps;
+  letter-spacing: 0.07em;
+  color: var(--np-ink);
+  border-top: 1px solid var(--np-rule-strong);
+  border-bottom: 4px double var(--accent);
+  margin-top: 0.12rem;
+  transition: border-color 0.2s ease;
+}
+
+.newspaper .np-edition-left {
+  text-align: left;
+  font-weight: 600;
+}
+
+.newspaper .np-edition-center {
+  text-align: center;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+}
+
+.newspaper .np-edition-right {
+  text-align: right;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+/* ==========================================================================
+   GENRE FILTER NAVIGATION BAR
+   ========================================================================== */
+.newspaper .np-nav {
+  border-bottom: 1.5px solid var(--np-rule-strong);
+  padding: 0.18rem 0;
+}
+
+.newspaper .np-nav[hidden] {
+  display: none;
+}
+
+.newspaper .np-nav-list {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.2rem 0.35rem;
+  list-style: none;
+}
+
+.newspaper .np-nav-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.38rem;
+  background: transparent;
+  color: var(--np-ink);
+  border: 1px solid transparent;
+  border-bottom: 3px solid transparent;
+  padding: 0.18rem 0.52rem;
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.newspaper .np-nav-swatch {
+  display: inline-block;
+  width: 0.58rem;
+  height: 0.58rem;
+  background-color: var(--accent);
+  border: 1px solid rgba(26, 26, 26, 0.35);
+  flex-shrink: 0;
+}
+
+.newspaper .np-nav-btn:hover {
+  background-color: var(--accent-ink);
+  color: var(--np-paper-light);
+}
+
+.newspaper .np-nav-btn:hover .np-nav-swatch {
+  border-color: var(--np-paper-light);
+  background-color: var(--np-paper-light);
+}
+
+.newspaper .np-nav-btn.is-active,
+.newspaper .np-nav-btn[aria-selected="true"] {
+  border-bottom: 3px solid var(--accent);
+  background-color: var(--accent-tint);
+  color: var(--accent-ink);
+}
+
+.newspaper .np-nav-btn.is-active:hover,
+.newspaper .np-nav-btn[aria-selected="true"]:hover {
+  background-color: var(--accent-ink);
+  color: var(--np-paper-light);
+}
+
+/* ==========================================================================
+   CONCISE LATEST TELEGRAMS STRIP
+   ========================================================================== */
+.newspaper .np-telegram-strip {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.24rem 0;
+  border-bottom: 3px double var(--np-rule-strong);
+}
+
+.newspaper .np-telegram-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  background-color: var(--accent-ink);
+  color: var(--np-paper-light);
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  padding: 0.1rem 0.48rem;
+  white-space: nowrap;
+}
+
+.newspaper .np-telegram-body {
+  font-family: var(--np-font-body);
+  font-size: var(--np-fs-body);
+  line-height: 1.32;
+  color: var(--np-ink);
+}
+
+/* ==========================================================================
+   SINGLE-PAGE 4-COLUMN BROADSHEET GRID (NO BOX-IN-BOX, NO BENTO)
+   ========================================================================== */
+.newspaper .np-main {
+  padding-top: 0.5rem;
+  transition: opacity 0.2s ease;
+}
+
+.newspaper .np-main.is-switching {
+  opacity: 0.35;
+}
+
+.newspaper .np-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: start;
+}
+
+.newspaper .np-primary-flow {
+  grid-column: 1 / span 3;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  padding-right: 0.9rem;
+  border-right: 1px solid var(--np-rule-faint);
+}
+
+.newspaper .np-sidebar-rail {
+  grid-column: 4 / span 1;
+  padding-left: 0.9rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+/* ==========================================================================
+   STORY CARDS (BRIEFER FRONT DIGEST + LARGER BODY)
+   ========================================================================== */
+.newspaper .np-story {
+  padding: 0.32rem 0 0.45rem 0;
+  margin-bottom: 0.45rem;
+  border-top: 3px solid var(--accent);
+  border-bottom: 1px solid var(--np-rule-faint);
+  break-inside: avoid;
+}
+
+.newspaper .np-story--lead {
+  grid-column: 1 / -1;
+  border-top: 3px solid var(--accent);
+  border-bottom: 3px double var(--np-rule-strong);
+  padding-bottom: 0.5rem;
+  margin-bottom: 0.5rem;
+  break-inside: auto;
+}
+
+.newspaper .np-story--secondary {
+  grid-column: span 1;
+  margin-bottom: 0;
+  border-bottom: none;
+  padding-bottom: 0.25rem;
+  padding-right: 0.85rem;
+  padding-left: 0.85rem;
+  border-right: 1px solid var(--np-rule-faint);
+}
+
+.newspaper .np-story--secondary.is-row-start {
+  padding-left: 0;
+}
+
+.newspaper .np-story--secondary.is-row-end {
+  padding-right: 0;
+  border-right: none;
+}
+
+.newspaper .np-story--secondary.is-span-2 {
+  grid-column: span 2;
+}
+
+.newspaper .np-story--secondary.is-span-3 {
+  grid-column: 1 / -1;
+  padding-left: 0;
+  padding-right: 0;
+  border-right: none;
+}
+
+.newspaper .np-story-meta-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  margin-bottom: 0.22rem;
+  break-inside: avoid;
+}
+
+.newspaper .np-kicker {
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+  color: var(--accent-ink);
+}
+
+.newspaper .np-special-seal {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.28rem;
+  padding: 0.05rem 0.42rem;
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+  background-color: var(--accent-tint);
+  border: 1px solid var(--accent);
+}
+
+.newspaper .np-headline-btn {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  margin: 0;
+  text-align: left;
+  width: 100%;
+  cursor: pointer;
+  color: var(--np-ink);
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-heading);
+}
+
+.newspaper .np-headline {
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-heading);
+  font-weight: 800;
+  color: var(--np-ink);
+  text-transform: uppercase;
+  line-height: 1.12;
+  letter-spacing: -0.01em;
+  break-inside: avoid;
+  margin-bottom: 0.3rem;
+}
+
+.newspaper .np-story--lead .np-headline {
+  font-weight: 900;
+}
+
+.newspaper .np-headline-btn:hover .np-headline,
+.newspaper .np-headline-btn:focus-visible .np-headline {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}
+
+.newspaper .np-deck {
+  font-family: var(--np-font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: var(--np-fs-body);
+  line-height: 1.32;
+  color: var(--np-ink-muted);
+  border-top: 1px solid var(--np-rule-faint);
+  border-bottom: 1px solid var(--np-rule-faint);
+  padding: 0.25rem 0;
+  margin-bottom: 0.32rem;
+  break-inside: avoid;
+}
+
+.newspaper .np-byline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.38rem;
+  font-size: var(--np-fs-body);
+  break-inside: avoid;
+}
+
+.newspaper .np-byline {
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.newspaper .np-dateline-inline {
+  font-style: italic;
+  font-weight: 700;
+  color: var(--np-ink);
+}
+
+.newspaper .np-date-stamp {
+  font-style: italic;
+  color: var(--np-ink-muted);
+  font-size: var(--np-fs-body);
+}
+
+.newspaper .np-story-body {
+  font-size: var(--np-fs-body);
+  line-height: 1.44;
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+}
+
+.newspaper .np-story--lead .np-story-body {
+  column-count: 2;
+  column-gap: 1.35rem;
+  column-rule: 1px solid var(--np-rule-faint);
+}
+
+.newspaper .np-story-body p {
+  margin-bottom: 0.45rem;
+}
+
+.newspaper .np-story-body p:last-child {
+  margin-bottom: 0;
+}
+
+/* Drop Cap uses --np-fs-display to stay strictly inside the 3-size scale */
+.newspaper .np-has-dropcap > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--np-font-display);
+  font-weight: 900;
+  font-size: var(--np-fs-display);
+  line-height: 0.8;
+  padding: 0.1rem 0.35rem 0 0;
+  color: var(--accent-ink);
+  text-transform: uppercase;
+}
+
+.newspaper .np-pullquote {
+  margin: 0.35rem 0;
+  padding: 0.35rem 0.2rem;
+  border-top: 1.5px solid var(--accent);
+  border-bottom: 1.5px solid var(--accent);
+  font-family: var(--np-font-display);
+  font-style: italic;
+  font-size: var(--np-fs-heading);
+  line-height: 1.28;
+  color: var(--np-ink);
+  text-align: left;
+  break-inside: avoid;
+}
+
+.newspaper .np-dispatch-points {
+  margin-top: 0.65rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--np-rule-faint);
+  list-style: none;
+  font-size: var(--np-fs-body);
+  line-height: 1.45;
+  text-align: left;
+}
+
+.newspaper .np-dispatch-points li {
+  position: relative;
+  padding-left: 0.9rem;
+  margin-bottom: 0.35rem;
+  break-inside: avoid;
+}
+
+.newspaper .np-dispatch-points li::before {
+  content: "\25AA";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--accent-ink);
+}
+
+.newspaper .np-read-more {
+  display: inline-block;
+  margin-top: 0.35rem;
+  appearance: none;
+  background: none;
+  border: none;
+  border-bottom: 1.5px solid var(--accent);
+  padding: 0 0 1px 0;
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+  cursor: pointer;
+}
+
+.newspaper .np-read-more:hover {
+  background-color: var(--accent-tint);
+}
+
+.newspaper .np-tele-toggle {
+  margin-top: 0;
+  white-space: nowrap;
+}
+
+/* Citations stay strictly at body size (no 4th font-size) */
+.newspaper .np-cite-sup {
+  font-size: var(--np-fs-body);
+  line-height: 1;
+  vertical-align: baseline;
+  margin-left: 2px;
+  font-weight: 700;
+  color: var(--accent-ink);
+}
+
+.newspaper .np-cite-link {
+  color: var(--accent-ink);
+  text-decoration: none;
+  padding: 0 1px;
+}
+
+.newspaper .np-cite-link:hover {
+  text-decoration: underline;
+}
+
+/* ==========================================================================
+   SIDEBAR RAIL & RULED BROADSHEET BOXES (NO BOX-IN-BOX)
+   ========================================================================== */
+.newspaper .np-box {
+  border: 3px double var(--accent);
+  background: transparent;
+  break-inside: avoid;
+}
+
+.newspaper .np-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem;
+  background-color: var(--accent-ink);
+  color: var(--np-paper-light);
+  padding: 0.25rem 0.55rem;
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+}
+
+.newspaper .np-box-body {
+  padding: 0.48rem 0.6rem;
+  font-size: var(--np-fs-body);
+  line-height: 1.38;
+}
+
+.newspaper .np-briefs-section {
+  border-top: 3px solid var(--accent);
+  border-bottom: 1px solid var(--np-rule-faint);
+  padding: 0.42rem 0 0.55rem 0;
+  break-inside: avoid;
+}
+
+.newspaper .np-briefs-heading {
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 800;
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  color: var(--accent-ink);
+  border-bottom: 1px solid var(--np-rule-strong);
+  padding-bottom: 0.2rem;
+  margin-bottom: 0.38rem;
+}
+
+.newspaper .np-brief-item {
+  padding: 0.26rem 0;
+  border-bottom: 1px dashed var(--np-rule-faint);
+  break-inside: avoid;
+}
+
+.newspaper .np-brief-item:last-of-type {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.newspaper .np-brief-title-btn {
+  appearance: none;
+  background: none;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 700;
+  line-height: 1.24;
+  color: var(--np-ink);
+}
+
+.newspaper .np-brief-title-btn:hover {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+}
+
+.newspaper .np-ledger-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--np-font-mono);
+  font-size: var(--np-fs-body);
+  line-height: 1.28;
+}
+
+.newspaper .np-ledger-table th,
+.newspaper .np-ledger-table td {
+  padding: 0.2rem 0.15rem;
+  border-bottom: 1px solid var(--np-rule-faint);
+  text-align: left;
+}
+
+.newspaper .np-ledger-table th {
+  font-weight: 700;
+  border-bottom: 1.5px solid var(--np-ink);
+  font-variant: small-caps;
+}
+
+.newspaper .np-ledger-table td:last-child,
+.newspaper .np-ledger-table th:last-child {
+  text-align: right;
+}
+
+.newspaper .np-ledger-table tr:last-child td {
+  border-bottom: none;
+}
+
+.newspaper .np-numbered-list {
+  list-style: none;
+  counter-reset: np-num;
+}
+
+.newspaper .np-numbered-list li {
+  counter-increment: np-num;
+  position: relative;
+  padding: 0.22rem 0 0.22rem 1.45rem;
+  border-bottom: 1px dotted var(--np-rule-faint);
+  font-size: var(--np-fs-body);
+  line-height: 1.32;
+}
+
+.newspaper .np-numbered-list li:last-child {
+  border-bottom: none;
+}
+
+.newspaper .np-numbered-list li::before {
+  content: counter(np-num) ".";
+  position: absolute;
+  left: 0;
+  top: 0.22rem;
+  font-family: var(--np-font-display);
+  font-weight: 800;
+  color: var(--accent-ink);
+}
+
+.newspaper .np-puzzle-answer-btn {
+  margin-top: 0.5rem;
+  appearance: none;
+  background: var(--accent-tint);
+  border: 1px solid var(--accent);
+  color: var(--accent-ink);
+  padding: 0.25rem 0.6rem;
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.newspaper .np-puzzle-answer-btn:hover {
+  background: var(--accent-ink);
+  color: var(--np-paper-light);
+}
+
+.newspaper .np-puzzle-answer {
+  margin-top: 0.45rem;
+  padding-top: 0.35rem;
+  border-top: 1px dotted var(--np-rule-faint);
+  font-style: italic;
+  font-size: var(--np-fs-body);
+}
+
+.newspaper .np-coupon {
+  position: relative;
+  border: 1.5px dashed var(--accent);
+  padding: 0.52rem 0.65rem 0.48rem 0.65rem;
+  background-color: var(--accent-tint);
+  break-inside: avoid;
+}
+
+.newspaper .np-coupon-scissors {
+  position: absolute;
+  top: -0.6rem;
+  left: 0.65rem;
+  background-color: var(--np-paper-mid);
+  padding: 0 0.25rem;
+  color: var(--accent-ink);
+  display: inline-flex;
+  align-items: center;
+}
+
+.newspaper .np-coupon-title {
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 800;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  color: var(--accent-ink);
+}
+
+.newspaper .np-coupon-copy {
+  font-size: var(--np-fs-body);
+  line-height: 1.32;
+}
+
+/* ==========================================================================
+   COMPACT FOOTER
+   ========================================================================== */
+.newspaper .np-footer {
+  margin-top: 0.5rem;
+  padding-top: 0.32rem;
+  border-top: 4px double var(--np-rule-strong);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  font-size: var(--np-fs-body);
+  font-variant: small-caps;
+  letter-spacing: 0.06em;
+  color: var(--np-ink-muted);
+}
+
+.newspaper .np-footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.newspaper .np-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.newspaper .np-footer-actions .np-read-more {
+  margin-top: 0;
+}
+
+/* ==========================================================================
+   ACCESSIBLE READER MODAL (FULL STORY, WIRE, SOURCES, ALMANAC)
+   ========================================================================== */
+.newspaper .np-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background-color: rgba(20, 15, 8, 0.72);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: clamp(0.85rem, 2.5vw, 2rem);
+  overflow-y: auto;
+}
+
+.newspaper .np-modal-backdrop[hidden] {
+  display: none;
+}
+
+.newspaper .np-modal-sheet {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  background-color: var(--np-paper-light);
+  background-image: linear-gradient(170deg, var(--np-paper-light) 0%, var(--np-paper-mid) 65%, var(--np-paper-edge) 100%);
+  color: var(--np-ink);
+  border: 1px solid var(--np-ink);
+  border-top: 5px solid var(--accent);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.42);
+  padding: clamp(1.15rem, 2.8vw, 2.1rem);
+}
+
+.newspaper .np-modal-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.55rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 3px double var(--np-rule-strong);
+}
+
+.newspaper .np-back-btn {
+  appearance: none;
+  background: none;
+  border: 1px solid var(--accent);
+  color: var(--accent-ink);
+  padding: 0.28rem 0.68rem;
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 700;
+  font-variant: small-caps;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+}
+
+.newspaper .np-back-btn:hover {
+  background-color: var(--accent-ink);
+  color: var(--np-paper-light);
+}
+
+.newspaper .np-modal-headline {
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-heading);
+  font-weight: 900;
+  line-height: 1.14;
+  text-transform: uppercase;
+  margin-bottom: 0.5rem;
+}
+
+.newspaper .np-modal-body {
+  font-size: var(--np-fs-body);
+  line-height: 1.56;
+  text-align: justify;
+  hyphens: auto;
+  max-width: 68ch;
+}
+
+.newspaper .np-modal-body p {
+  margin-bottom: 0.85rem;
+}
+
+.newspaper .np-modal-sheet--story .np-modal-body > p:first-of-type::first-letter {
+  float: left;
+  font-family: var(--np-font-display);
+  font-weight: 900;
+  font-size: var(--np-fs-display);
+  line-height: 0.8;
+  padding: 0.12rem 0.42rem 0 0;
+  color: var(--accent-ink);
+  text-transform: uppercase;
+}
+
+.newspaper .np-modal-refs {
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+  border-top: 3px double var(--np-rule-strong);
+}
+
+.newspaper .np-modal-refs-title {
+  font-family: var(--np-font-display);
+  font-size: var(--np-fs-body);
+  font-weight: 800;
+  font-variant: small-caps;
+  letter-spacing: 0.1em;
+  color: var(--accent-ink);
+  margin-bottom: 0.45rem;
+}
+
+.newspaper .np-modal-refs ul,
+.newspaper .np-modal-refs ol {
+  list-style: none;
+  font-size: var(--np-fs-body);
+  line-height: 1.46;
+}
+
+.newspaper .np-modal-refs li {
+  margin-bottom: 0.35rem;
+  padding: 0.12rem 0.25rem;
+}
+
+.newspaper .np-modal-refs li.is-highlighted {
+  background-color: var(--accent-tint);
+}
+
+.newspaper .np-ref-num {
+  font-family: var(--np-font-display);
+  font-weight: 700;
+  color: var(--accent-ink);
+  margin-right: 0.35rem;
+}
+
+.newspaper .np-ref-source {
+  font-style: italic;
+  color: var(--np-ink-muted);
+}
+
+/* ==========================================================================
+   RESPONSIVE BREAKPOINTS (UNIVERSAL ACROSS MONITORS, TABLETS & PHONES)
+   ========================================================================== */
+@media (max-width: 1024px) {
+  .newspaper .np-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .newspaper .np-primary-flow {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding-right: 0;
+    border-right: none;
+    border-bottom: 3px double var(--np-rule-strong);
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+  }
+
+  .newspaper .np-story--secondary,
+  .newspaper .np-story--secondary.is-row-start,
+  .newspaper .np-story--secondary.is-row-end {
+    padding-left: 0;
+    padding-right: 0.85rem;
+    border-right: 1px solid var(--np-rule-faint);
+  }
+
+  .newspaper .np-story--secondary:nth-of-type(2n + 3),
+  .newspaper .np-story--secondary.is-row-start:nth-of-type(2n + 3),
+  .newspaper .np-story--secondary.is-row-end:nth-of-type(2n + 3) {
+    padding-left: 0.85rem;
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .newspaper .np-story--secondary.is-span-2,
+  .newspaper .np-story--secondary.is-span-3 {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    padding-right: 0;
+    border-right: none;
+  }
+
+  .newspaper .np-sidebar-rail {
+    grid-column: 1 / -1;
+    padding-left: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.9rem;
+    align-items: start;
+  }
+}
+
+@media (max-width: 680px) {
+  .newspaper {
+    margin: 0.25rem auto;
+    padding: 0.85rem;
+  }
+
+  .newspaper .np-edition-strip {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 0.15rem;
+  }
+
+  .newspaper .np-edition-left,
+  .newspaper .np-edition-center,
+  .newspaper .np-edition-right {
+    text-align: center;
+  }
+
+  .newspaper .np-telegram-strip {
+    grid-template-columns: 1fr;
+    gap: 0.35rem;
+  }
+
+  .newspaper .np-grid,
+  .newspaper .np-primary-flow,
+  .newspaper .np-sidebar-rail {
+    grid-template-columns: 1fr;
+  }
+
+  .newspaper .np-story--lead .np-story-body {
+    column-count: 1;
+  }
+
+  .newspaper .np-story--secondary,
+  .newspaper .np-story--secondary.is-row-start,
+  .newspaper .np-story--secondary.is-row-end,
+  .newspaper .np-story--secondary:nth-of-type(2n + 3),
+  .newspaper .np-story--secondary.is-row-start:nth-of-type(2n + 3),
+  .newspaper .np-story--secondary.is-row-end:nth-of-type(2n + 3) {
+    padding-left: 0;
+    padding-right: 0;
+    border-right: none;
+    border-bottom: 1px solid var(--np-rule-faint);
+    padding-bottom: 0.6rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .newspaper .np-story--secondary.is-span-2,
+  .newspaper .np-story--secondary.is-span-3 {
+    grid-column: span 1;
+  }
+
+  .newspaper .np-footer {
+    flex-direction: column;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .newspaper,
+  .newspaper * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+@media print {
+  .newspaper {
+    box-shadow: none;
+    border: none;
+    margin: 0;
+    padding: 0.4in;
+    max-width: none;
+  }
+
+  .newspaper .np-nav,
+  .newspaper .np-read-more,
+  .newspaper .np-footer-actions,
+  .newspaper .np-modal-backdrop {
+    display: none !important;
+  }
+}

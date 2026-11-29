@@ -1,0 +1,22 @@
+# Secrets & Environment
+.env
+
+# Python / Virtual Environments / Caches
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+dist/
+build/
+*.egg-info/
+
+# Local Development, Logs, Outputs & Test Suite
+tests/
+agy.md
+logs/
+output/
+
+# OS Files
+.DS_Store
+Thumbs.db
